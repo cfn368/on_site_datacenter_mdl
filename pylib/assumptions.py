@@ -33,14 +33,14 @@ SMR_DOWNTIME = 0.10   # planned maintenance fraction of year (one contiguous blo
 
 # ── solar PV (utility-scale) ──────────────────────────────────────────────────
 
-SOLAR_LAND_HA_PER_MW   = 1.593   # ha/MW  [DEA 2030: 15.93 × 1000 m²/MW_e]
-SOLAR_LAND_RENT_DKK_HA = 3_581   # DKK/ha/yr  [DEA 2030] — gives 4,800 €/MW/yr at 10 ha/MW
+SOLAR_LAND_HA_PER_MW   = 1.000   # ha/MW  [ET]
+SOLAR_LAND_RENT_DKK_HA = 3_581   # DKK/ha/yr  [DEA 2030] — gives ≈ 480 €/MW/yr at 1 ha/MW
 
-_solar_land_eur_mw_yr = SOLAR_LAND_HA_PER_MW * SOLAR_LAND_RENT_DKK_HA / DKK_EUR  # ≈ 4,800
+_solar_land_eur_mw_yr = SOLAR_LAND_HA_PER_MW * SOLAR_LAND_RENT_DKK_HA / DKK_EUR  # ≈ 480
 
 solar_tech = Tech(
     capex         = 450_000,   # €/MW  [DEA 2030]
-    opex_fixed    = 10_400 + _solar_land_eur_mw_yr,  # €/MW/yr  [DEA 2030: 10,400 + land rent ≈ 15,200]
+    opex_fixed    = 10_400 + _solar_land_eur_mw_yr,  # €/MW/yr  [DEA 2030: 10,400 + land rent ≈ 10,880]
     opex_var      = 0,         # €/MWh
     lifetime      = 40,        # years
     discount_rate = DISCOUNT_RATE,
