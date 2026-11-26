@@ -1,0 +1,517 @@
+<title>Datacenterets strømkilde</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Poppins:wght@400;500&family=Source+Serif+4:ital,wght@1,400;1,600&display=swap">
+<style>
+  /* Layout: ET page frame (white, black, grey bands, Manrope/Poppins); figures in the
+     project's AEJ style (#EAF1F2 panel, #3F6469 text, italic serif, no spines). Light only, by choice. */
+  :root {
+    --bg: #FFFFFF;
+    --band: #F2F2F2;
+    --fg: #000000;
+    --muted: #555555;
+    --line: #D9D9D9;
+    --accent: #F0523D;
+    --fig-bg: #EAF1F2;
+    --fig-fg: #3F6469;
+    --fig-grid: #D3E0E2;
+    --kk: #4472C4;
+    --ve: #C9822B;
+    --vegas: #70AD47;
+    --head: "Manrope", "Helvetica Neue", Arial, sans-serif;
+    --body: "Poppins", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.65; }
+  .wrap {
+    max-width: 1040px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1, h2, h3 { font-family: var(--head); font-weight: 500; text-wrap: balance; line-height: 1.2; margin: 0; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); }
+  p { margin: 0; max-width: 66ch; }
+  .eyebrow { font-family: var(--head); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .eyebrow .dot { display: inline-block; width: 0.55em; height: 0.55em; background: var(--accent); border-radius: 50%; margin-right: 0.5em; vertical-align: 0.05em; }
+
+  header { padding-block: 3.5rem 2.5rem; }
+  header .wrap { display: grid; gap: 1.2rem; }
+  .lede { font-size: 1.1rem; }
+  .proto { font-size: 0.85rem; color: var(--muted); }
+
+  .control { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--fg); color: var(--bg); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--fg); }
+  .control .wrap { padding-block: 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 2rem; }
+  .seg { display: inline-flex; border: 1px solid #555; border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg button {
+    font: 500 0.9rem var(--body); color: inherit; background: none; border: 0; border-radius: 999px;
+    padding: 0.3rem 0.9rem; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .seg button:disabled { opacity: 0.35; cursor: default; }
+  .xrow { flex: 1 1 340px; }
+  #x { flex: 1 1 160px; accent-color: var(--accent); }
+  #x:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .xval { font-family: var(--head); font-weight: 700; font-size: 1.15rem; min-width: 3.2em; font-variant-numeric: tabular-nums; }
+  .interp { font-size: 0.75rem; color: #BBBBBB; font-style: italic; }
+  .ctl-label { font-family: var(--head); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  /* fixed geometry: nothing in the bar may change width when numbers change */
+  .control .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem 2rem; }
+  .xrow { flex-wrap: nowrap; }
+  .xval { display: inline-block; width: 3.4em; text-align: right; }
+  .interp { display: inline-block; width: 6.5em; }
+  .interp.off { visibility: hidden; }
+  .stats { display: grid; grid-template-columns: repeat(3, auto) auto; gap: 0 1.4rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+  .stats b { display: inline-block; width: 3.2em; text-align: right; font-weight: 500; }
+  .stats .unit { font-size: 0.8rem; color: #BBBBBB; }
+  @media (max-width: 720px) {
+    .control .wrap { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3, auto); }
+    .stats .unit { display: none; }
+  }
+  .sw { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 2px; margin-right: 0.4em; }
+
+  section { padding-block: 3rem; }
+  section.band { background: var(--band); }
+  section .wrap { display: grid; gap: 1.2rem; }
+
+  .fig { background: var(--fig-bg); color: var(--fig-fg); padding: 1rem 1rem 0.4rem; display: grid; gap: 0.2rem; min-width: 0; }
+  .fig h3 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.1rem; color: var(--fig-fg); }
+  .fig .sub { font-family: var(--serif); font-style: italic; font-size: 0.95rem; color: var(--fig-fg); }
+  .plot { width: 100%; min-height: 340px; }
+  .plot.tall { min-height: 440px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100%; font-size: 0.92rem; }
+  th, td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-family: var(--head); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .note { font-size: 0.88rem; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; }
+  .seg.light { border-color: var(--line); color: var(--fg); }
+  footer { padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+  footer .wrap { display: grid; gap: 0.5rem; }
+  #status { color: var(--muted); }
+
+  /* tabs */
+  .tabs { border-bottom: 1px solid var(--line); }
+  .tabs .wrap { display: flex; gap: 2rem; }
+  .tabs a {
+    font-family: var(--head); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; padding-block: 0.9rem; border-bottom: 3px solid transparent; margin-bottom: -1px;
+  }
+  .tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .tabs a:hover { color: var(--fg); }
+  .tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* assumptions */
+  .keygrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .key { background: var(--bg); padding: 1.2rem 1.3rem 1.4rem; display: grid; gap: 0.35rem; align-content: start; }
+  .key .k { font-family: var(--head); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .key .v { font-family: var(--head); font-weight: 500; font-size: 1.7rem; line-height: 1.15; }
+  .key p { font-size: 0.9rem; color: #333333; }
+  .techgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; align-items: start; }
+  .tech { background: var(--bg); padding: 1.1rem 1.2rem 0.6rem; border-top: 4px solid var(--c, var(--fg)); min-width: 0; }
+  .tech h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .tech dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .tech dt, .tech dd { margin: 0; padding: 0.42rem 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+  .tech dt { color: #333333; padding-right: 0.8rem; }
+  .tech dt.sub { padding-left: 1rem; color: var(--muted); }
+  .tech dd { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tech dd b { font-weight: 500; }
+  .tech dd .u { color: var(--muted); font-size: 0.8rem; margin-left: 0.3em; }
+  .tech dd .s { display: block; color: var(--muted); font-size: 0.7rem; }
+  .tech dt:nth-last-of-type(1), .tech dd:last-child { border-bottom: 0; }
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Erhvervslivets Tænketank · interaktivt bilag · udkast</div>
+    <h1>Hvad koster det at forsyne et datacenter på 1 GW med egen strøm?</h1>
+    <p class="lede">Et datacenter bruger 1.000 MW hele året. En andel <em>x</em> af forbruget skal produceres på stedet hver time. Resten må købes på elnettet til spotpris. Vi sammenligner tre måder at klare kravet på: en lille modulær reaktor (KK), sol, vind og batteri (VE), og VE suppleret med en gasturbine (VEGAS).</p>
+    <p class="proto">Data for 2025. Batterier med fire timers lager. Siden supplerer notatet og erstatter det ikke.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sider">
+  <div class="wrap">
+    <a href="#resultater" id="tab-res" aria-current="page">Resultater</a>
+    <a href="#antagelser" id="tab-ass">Antagelser</a>
+  </div>
+</nav>
+
+<div id="view-res">
+<div class="control">
+  <div class="wrap">
+    <div class="row xrow">
+      <label class="ctl-label" for="x">Krav, x</label>
+      <input id="x" type="range" min="30" max="90" step="1" value="50">
+      <span class="xval" id="xval">50 %</span>
+      <span class="interp off" id="interp">interpoleret</span>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span><i class="sw" style="background:var(--kk)"></i>KK <b id="s-kk">–</b></span>
+      <span><i class="sw" style="background:var(--ve)"></i>VE <b id="s-ve">–</b></span>
+      <span><i class="sw" style="background:var(--vegas)"></i>VEGAS <b id="s-vegas">–</b></span>
+      <span class="unit">mio. €/år</span>
+    </div>
+  </div>
+</div>
+
+<p id="status" class="wrap">Indlæser data…</p>
+
+<section>
+  <div class="wrap">
+    <h2>Gas tager toppen af VE-regningen, men KK er stadig billigst ved høje krav</h2>
+    <p>KK koster det samme for alle <em>x</em>, fordi reaktoren altid kører fuldt. Ren VE skal bygge store mængder sol, vind og batteri for at klare de svageste uger, så omkostningen stiger kraftigt med <em>x</em>. Med en gasturbine som reserve flader kurven ud, fordi gassen dækker de få timer, der ellers ville kræve meget lager.</p>
+    <div class="grid2">
+      <div class="fig">
+        <h3>Samlet omkostning stiger med kravet for VE og VEGAS</h3>
+        <span class="sub">Mio. € pr. år efter krav til egenproduktion</span>
+        <div id="c-total" class="plot"></div>
+      </div>
+      <div class="fig">
+        <h3 id="parts-title">Hvor pengene går hen</h3>
+        <span class="sub">Mio. € pr. år, fordelt på omkostningstyper</span>
+        <div id="c-parts" class="plot"></div>
+      </div>
+    </div>
+    <p class="note">Modellen er løst for VE ved x = 30, 40, …, 90 % og for VEGAS ved x = 30, 50, 70 og 90 % (prikkerne). Værdier imellem er lineært interpolerede. VEGAS har loft på 1.000 MW sol og 500 MW vind. Loftet er sat for at gøre MILP-løsningen hurtig, og næste afsnit viser, hvad det koster.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Loftet på sol og vind gør VEGAS væsentligt dyrere</h2>
+    <p>Fire udgaver af VEGAS ved samme krav. Loftet over sol og vind tvinger modellen til at bruge mere gas og batteri. Når loftet fjernes, bygger den mere sol og vind og bruger gassen mindre. Den stiplede linje er KK.</p>
+    <div class="fig">
+      <h3 id="var-title">VEGAS-udgaverne sammenlignet med KK</h3>
+      <span class="sub" id="var-sub">Mio. € pr. år</span>
+      <div id="c-var" class="plot"></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Udgave</th><th>Sol, MW</th><th>Vind, MW</th><th>Batteri, MW</th><th>Batteri, MWh</th><th>Gas, MW</th><th>Gas, TWh</th></tr></thead>
+        <tbody id="vartbl"></tbody>
+      </table>
+    </div>
+    <p class="note" id="var-note">Udgaverne er løst uden gasturbinens minimumslast (40 %), hvilket gør beregningen hurtig. Det undervurderer omkostningen en smule.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Hvad der skal bygges</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Teknologi</th><th>KK</th><th>VE</th><th>VEGAS</th></tr></thead>
+        <tbody id="captbl"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Driften uge for uge</h2>
+    <p>Ugentlige gennemsnit i MW. Over nul ses, hvad der dækker datacentrets forbrug på 1.000 MW. Under nul ses batteriladning og salg til nettet.</p>
+    <div class="row">
+      <span class="ctl-label">Forsyning</span>
+      <div class="seg light" id="techseg" role="group" aria-label="Forsyningsform"></div>
+    </div>
+    <div class="fig">
+      <h3 id="disp-title">Driften</h3>
+      <span class="sub" id="disp-sub">Ugentligt gennemsnit, MW</span>
+      <div id="c-disp" class="plot tall"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="view-ass" hidden>
+  <section>
+    <div class="wrap">
+      <h2>De antagelser, der betyder mest</h2>
+      <p>Resultaterne hviler især på seks valg. Ændres et af dem, kan rækkefølgen mellem KK, VE og VEGAS flytte sig.</p>
+      <div class="keygrid" id="keygrid"></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2>Alle tekniske og økonomiske forudsætninger</h2>
+      <p>Tallene hentes direkte fra modellens forudsætningsfil, så de altid svarer til beregningerne. Priser i 2030-niveau. Kapitalomkostningen pr. år er investeringen omregnet til en fast årlig ydelse over levetiden med 4 % rente.</p>
+      <div class="techgrid" id="techgrid"></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Model: samlet LP (KK, VE) og MILP (VEGAS) over 8.760 timer, løst med HiGHS. Omkostninger annualiseret med 4 % diskonteringsrente. Teknologidata fra Energistyrelsens teknologikatalog 2030.</span>
+    <span>Spotpriser DK, vægtet gennemsnit, omregnet med 7,46 DKK/EUR. Produktionsprofiler fra Energi Data Service.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+(() => {
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  // same colours as DISPATCH_COLORS in pylib/ve_dispatch.py
+  const DC = { grid: '#C9C0B8', battery: '#C0504D', charge: '#E8A09E', wind: '#5B9BD5', pv: '#F2C94C',
+               exported: '#8C7B72', nuclear: '#4472C4', gas: '#70AD47' };
+  const PARTS = [
+    ['inv',  'Investering',          '#2F4B66'],
+    ['om',   'Drift og brændsel',    '#6F96A8'],
+    ['grid', 'Netkøb minus salg',    '#B9A27A'],
+    ['net',  'Tarif og tilslutning', '#DCCFB4'],
+  ];
+  const TECH = [['kk', 'KK'], ['ve', 'VE'], ['vegas', 'VEGAS']];
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const fmt = (v, d = 0) => v.toLocaleString('da-DK', { maximumFractionDigits: d, minimumFractionDigits: d });
+  const pct = x => `${Math.round(x * 100)} %`;
+
+  let DATA, X = 0.5, tech = 've';
+
+  // linear interpolation of nested numbers / arrays / objects between two solved cases
+  const lerp = (a, b, t) => typeof a === 'number' ? a + (b - a) * t
+    : Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t))
+    : Object.fromEntries(Object.keys(a).map(k => [k, lerp(a[k], b[k], t)]));
+  function at(key, x) {
+    const pts = DATA.cases.filter(c => c[key]);
+    let j = pts.findIndex(c => c.x >= x - 1e-9);
+    if (j <= 0) return { v: pts[Math.max(j, 0)][key], exact: true };
+    const a = pts[j - 1], b = pts[j], t = (x - a.x) / (b.x - a.x);
+    return { v: lerp(a[key], b[key], t), exact: Math.abs(t - 1) < 1e-9 };
+  }
+  function cur() {
+    const kk = at('kk', X), ve = at('ve', X), vegas = at('vegas', X);
+    return { x: X, kk: kk.v, ve: ve.v, vegas: vegas.v, exact: ve.exact && vegas.exact };
+  }
+
+  // same interpolation for a plain list of solved points [{x, ...}]
+  function atSeries(series, x) {
+    const j = series.findIndex(s => s.x >= x - 1e-9);
+    if (j <= 0) return series[Math.max(j, 0)];
+    const a = series[j - 1], b = series[j];
+    return lerp(a, b, (x - a.x) / (b.x - a.x));
+  }
+
+  // ── figure style: AEJ (pylib/setup.py) for axes, clean sans for numbers in hover / labels ──
+  const C_FG = css('--fig-fg'), C_GRID = css('--fig-grid'), SERIF = css('--serif'), SANS = css('--body');
+  const cfg = { displaylogo: false, responsive: true, displayModeBar: false };
+  function layout(extra = {}) {
+    const ax = { gridcolor: C_GRID, showline: false, zeroline: false, ticks: '', color: C_FG,
+                 separatethousands: true, tickfont: { family: SERIF, size: 13, style: 'italic', color: C_FG },
+                 fixedrange: true };
+    return Object.assign({
+      paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', separators: ',.',
+      font: { family: SERIF, color: C_FG, size: 13, style: 'italic' },
+      margin: { l: 48, r: 12, t: 12, b: 36 },
+      xaxis: { ...ax, showgrid: false }, yaxis: { ...ax },
+      legend: { orientation: 'h', x: 0, y: -0.12, yanchor: 'top', bgcolor: 'rgba(0,0,0,0)',
+                font: { family: SERIF, size: 13, style: 'italic', color: C_FG }, itemclick: false, itemdoubleclick: false },
+      hoverlabel: { bgcolor: '#FFFFFF', bordercolor: C_GRID, align: 'left',
+                    font: { family: SANS, size: 12, color: '#1E2B2D' } },
+    }, extra);
+  }
+  const label = (x, y, text, opts = {}) => ({
+    x, y, text, showarrow: false, font: { family: SANS, size: 12, color: C_FG, weight: 600 }, ...opts,
+  });
+
+  function drawTotal() {
+    const C = DATA.cases, vg = C.filter(c => c.vegas), c = cur();
+    const series = [
+      ['KK',    C,  d => d.kk.cost.total,    css('--kk')],
+      ['VE',    C,  d => d.ve.cost.total,    css('--ve')],
+      ['VEGAS', vg, d => d.vegas.cost.total, css('--vegas')],
+    ];
+    const tr = series.map(([name, pts, f, col]) => ({
+      x: pts.map(p => p.x * 100), y: pts.map(f), name, mode: 'lines+markers', showlegend: false,
+      line: { color: col, width: 2.2 }, marker: { size: 5, color: col },
+      hovertemplate: `${name}  %{y:,.0f} mio. €<extra></extra>`,
+    }));
+    tr.push({ x: [X * 100, X * 100, X * 100], y: [c.kk.cost.total, c.ve.cost.total, c.vegas.cost.total],
+              mode: 'markers', showlegend: false, hoverinfo: 'skip',
+              marker: { size: 11, color: 'rgba(0,0,0,0)', line: { width: 2, color: css('--accent') } } });
+    const lay = layout({
+      hovermode: 'x unified', margin: { l: 48, r: 56, t: 12, b: 36 },
+      // direct line labels instead of a legend
+      annotations: series.map(([name, pts, f, col]) =>
+        label(pts.at(-1).x * 100, f(pts.at(-1)), name, { xanchor: 'left', xshift: 8, font: { family: SANS, size: 12, color: col, weight: 600 } })),
+      shapes: [{ type: 'line', x0: X * 100, x1: X * 100, yref: 'paper', y0: 0, y1: 1,
+                 line: { color: css('--accent'), width: 1, dash: 'dot' } }],
+    });
+    lay.xaxis = { ...lay.xaxis, ticksuffix: ' %', tickvals: C.map(p => p.x * 100), range: [28, 92], hoverformat: '.0f' };
+    lay.yaxis = { ...lay.yaxis, rangemode: 'tozero' };
+    Plotly.react('c-total', tr, lay, cfg);
+  }
+
+  function stackedBars(cats, costs, horizontal) {
+    return PARTS.map(([k, name, col]) => ({
+      type: 'bar', name, orientation: horizontal ? 'h' : 'v', marker: { color: col },
+      [horizontal ? 'y' : 'x']: cats, [horizontal ? 'x' : 'y']: costs.map(c => c[k]),
+      hovertemplate: `${name}  %{${horizontal ? 'x' : 'y'}:,.0f} mio. €<extra></extra>`,
+    }));
+  }
+
+  function drawParts() {
+    const c = cur();
+    document.getElementById('parts-title').textContent = `Hvor pengene går hen ved x = ${pct(c.x)}`;
+    const cats = ['KK', 'VE', 'VEGAS'], costs = [c.kk.cost, c.ve.cost, c.vegas.cost];
+    const lay = layout({
+      barmode: 'relative', bargap: 0.5, hovermode: 'x unified',
+      annotations: costs.map((k, i) => label(cats[i], Math.max(k.total, k.inv + k.om), fmt(k.total), { yanchor: 'bottom', yshift: 4 })),
+    });
+    lay.yaxis = { ...lay.yaxis, zeroline: true, zerolinecolor: C_FG, zerolinewidth: 1 };
+    lay.xaxis = { ...lay.xaxis, tickfont: { family: SANS, size: 13, color: C_FG } };
+    Plotly.react('c-parts', stackedBars(cats, costs, false), lay, cfg);
+  }
+
+  function drawVariants() {
+    if (!VAR) return;
+    const c = cur();
+    const vs = VAR.variants.map(v => ({ label: v.label, ...atSeries(v.series, X) }));
+    const rows = [{ label: 'VE uden gas', cost: c.ve.cost }, ...vs.map(v => ({ label: `VEGAS, ${v.label.toLowerCase()}`, cost: v.cost }))].reverse();
+    const cats = rows.map(r => r.label), costs = rows.map(r => r.cost);
+    const kk = c.kk.cost.total;
+    const lay = layout({
+      barmode: 'relative', bargap: 0.4, hovermode: 'y unified', margin: { l: 200, r: 56, t: 28, b: 36 },
+      shapes: [{ type: 'line', x0: kk, x1: kk, yref: 'paper', y0: 0, y1: 1, line: { color: css('--kk'), width: 1.5, dash: 'dot' } }],
+      annotations: [
+        label(kk, 1, `KK ${fmt(kk)}`, { yref: 'paper', yanchor: 'bottom', xanchor: 'center', font: { family: SANS, size: 12, color: css('--kk'), weight: 600 } }),
+        ...costs.map((k, i) => label(Math.max(k.total, k.inv + k.om), cats[i], fmt(k.total), { xanchor: 'left', xshift: 6 })),
+      ],
+    });
+    lay.xaxis = { ...lay.xaxis, showgrid: true };
+    lay.yaxis = { ...lay.yaxis, showgrid: false, tickfont: { family: SANS, size: 13, color: C_FG } };
+    Plotly.react('c-var', stackedBars(cats, costs, true), lay, cfg);
+
+    document.getElementById('var-sub').textContent = `Mio. € pr. år ved x = ${pct(X)}`;
+    document.getElementById('vartbl').innerHTML = vs.map(v =>
+      `<tr><td>${v.label}</td><td>${fmt(v.cap.solar)}</td><td>${fmt(v.cap.wind)}</td><td>${fmt(v.cap.batt_p)}</td>` +
+      `<td>${fmt(v.cap.batt_e)}</td><td>${fmt(v.cap.gas)}</td><td>${fmt(v.gas_twh, 1)}</td></tr>`).join('');
+  }
+
+  function drawCaps() {
+    const c = cur(), ve = c.ve.cap, vg = c.vegas.cap;
+    const rows = [
+      ['Reaktor, MW', '1.000', '–', '–'],
+      ['Sol, MW', '–', fmt(ve.solar), fmt(vg.solar)],
+      ['Vind, MW', '–', fmt(ve.wind), fmt(vg.wind)],
+      ['Batteri, MW', '–', fmt(ve.batt_p), fmt(vg.batt_p)],
+      ['Batteri, MWh', '–', fmt(ve.batt_e), fmt(vg.batt_e)],
+      ['Gasturbine, MW', '–', '–', fmt(vg.gas)],
+    ];
+    document.getElementById('captbl').innerHTML = rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
+  }
+
+  // week labels in Danish, e.g. "13.–19. jan"; ticks on the first week of each month
+  const WEEKS = Array.from({ length: 52 }, (_, i) => {
+    const a = new Date(Date.UTC(2025, 0, 1 + 7 * i)), b = new Date(Date.UTC(2025, 0, 7 + 7 * i));
+    const s = a.getUTCMonth() === b.getUTCMonth()
+      ? `${a.getUTCDate()}.–${b.getUTCDate()}. ${MONTHS[b.getUTCMonth()]}`
+      : `${a.getUTCDate()}. ${MONTHS[a.getUTCMonth()]}–${b.getUTCDate()}. ${MONTHS[b.getUTCMonth()]}`;
+    return { label: `Uge ${i + 1}: ${s}`, month: a.getUTCMonth() };
+  });
+  const MONTH_TICKS = MONTHS.map((m, k) => WEEKS.find(w => w.month === k)).filter(Boolean);
+
+  function drawDispatch() {
+    const c = cur(), w = c[tech].weekly, x = WEEKS.map(v => v.label);
+    const pos = [['nuclear', 'Kernekraft'], ['grid', 'Køb'], ['gas', 'Gas'], ['battery', 'Batteriafladning'],
+                 ['wind', 'Vindkraft'], ['pv', 'Solkraft']];
+    const neg = [['exported', 'Salg'], ['charge', 'Batteriladning']];
+    const tr = [];
+    pos.filter(([k]) => k in w).forEach(([k, name]) => tr.push({
+      type: 'bar', x, y: w[k], name, marker: { color: DC[k] }, hovertemplate: `${name}  %{y:,.0f} MW<extra></extra>`,
+    }));
+    neg.filter(([k]) => k in w).forEach(([k, name]) => tr.push({
+      type: 'bar', x, y: w[k].map(v => -v), customdata: w[k], name, marker: { color: DC[k] },
+      hovertemplate: `${name}  %{customdata:,.0f} MW<extra></extra>`,
+    }));
+    const name = { kk: 'KK', ve: 'VE', vegas: 'VEGAS' }[tech];
+    document.getElementById('disp-title').textContent = {
+      kk: 'Reaktoren dækker alt undtagen i vedligeholdelsesvinduet',
+      ve: 'Om vinteren mangler solen, og batteri og netkøb fylder mere',
+      vegas: 'Gassen tager de svage vinteruger',
+    }[tech];
+    document.getElementById('disp-sub').textContent = `${name} ved x = ${pct(c.x)}. Ugentligt gennemsnit, MW`;
+    const lay = layout({ barmode: 'relative', bargap: 0.12, hovermode: 'x unified', legend: { ...layout().legend, y: -0.1, traceorder: 'normal' } });
+    lay.xaxis = { ...lay.xaxis, type: 'category', tickvals: MONTH_TICKS.map(w => w.label), ticktext: MONTHS };
+    lay.yaxis = { ...lay.yaxis, zeroline: true, zerolinecolor: C_FG, zerolinewidth: 1 };
+    Plotly.react('c-disp', tr, lay, cfg);
+  }
+
+  function updateStats() {
+    const c = cur();
+    document.getElementById('xval').textContent = pct(X);
+    document.getElementById('interp').classList.toggle('off', c.exact);
+    document.getElementById('s-kk').textContent = fmt(c.kk.cost.total);
+    document.getElementById('s-ve').textContent = fmt(c.ve.cost.total);
+    document.getElementById('s-vegas').textContent = fmt(c.vegas.cost.total);
+    document.querySelectorAll('#techseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tech));
+  }
+
+  function drawAll() { updateStats(); drawTotal(); drawParts(); drawVariants(); drawCaps(); drawDispatch(); }
+
+  // ── tabs: #resultater / #antagelser ──
+  function route() {
+    const ass = location.hash === '#antagelser';
+    document.getElementById('view-res').hidden = ass;
+    document.getElementById('view-ass').hidden = !ass;
+    for (const [id, on] of [['tab-res', !ass], ['tab-ass', ass]]) {
+      const t = document.getElementById(id);
+      on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current');
+    }
+    // plots drawn while hidden have zero width: resize when shown
+    if (!ass && DATA) document.querySelectorAll('.plot').forEach(p => Plotly.Plots.resize(p));
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  fetch('assumptions.json').then(r => r.json()).then(a => {
+    document.getElementById('keygrid').innerHTML = a.key.map(k =>
+      `<div class="key"><span class="k">${esc(k.label)}</span><span class="v">${esc(k.value)}</span><p>${esc(k.text)}</p></div>`).join('');
+    document.getElementById('techgrid').innerHTML = a.groups.map(g =>
+      `<div class="tech" style="--c:${g.color}"><h3>${esc(g.title)}</h3><dl>` +
+      g.rows.map(r => {
+        const sub = r.label.startsWith('  ');
+        return `<dt class="${sub ? 'sub' : ''}">${esc(r.label.trim())}</dt>` +
+               `<dd><b>${fmt(r.value, r.dec)}</b><span class="u">${esc(r.unit)}</span>` +
+               (r.source ? `<span class="s">${esc(r.source)}</span>` : '') + `</dd>`;
+      }).join('') + `</dl></div>`).join('');
+  }).catch(() => {});
+
+  let VAR;
+  const getJSON = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+  Promise.all([getJSON('data.json'), getJSON('variants.json').catch(() => null)]).then(([d, v]) => {
+    DATA = d; VAR = v;
+    if (!v) document.getElementById('c-var').closest('section').hidden = true;
+    const gaps = v ? v.variants.map(s => s.milp_gap_x50) : [0];
+    if (v) document.getElementById('var-note').textContent =
+      `Udgaverne er løst uden gasturbinens minimumslast på 40 %, så de kan beregnes hurtigt for alle x. ` +
+      `Ved x = 50 %, hvor den fulde model også er løst, undervurderer det omkostningen med ` +
+      `${fmt(Math.min(...gaps))}–${fmt(Math.max(...gaps))} mio. € pr. år. Værdier mellem x = 30, 40, …, 90 % er interpolerede.`;
+    document.getElementById('x').addEventListener('input', e => { X = +e.target.value / 100; drawAll(); });
+    const tseg = document.getElementById('techseg');
+    TECH.forEach(([k, name]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = name; b.dataset.t = k;
+      b.addEventListener('click', () => { tech = k; updateStats(); drawDispatch(); });
+      tseg.append(b);
+    });
+    document.getElementById('status').hidden = true;
+    drawAll();
+  }).catch(() => {
+    document.getElementById('status').textContent =
+      'Kunne ikke indlæse data. Åbner du filen lokalt, så start en server i web-mappen: python -m http.server';
+  });
+})();
+</script>

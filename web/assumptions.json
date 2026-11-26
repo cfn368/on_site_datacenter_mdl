@@ -1,0 +1,351 @@
+{
+  "key": [
+    {
+      "label": "Diskonteringsrente",
+      "value": "4 %",
+      "text": "Al kapital annualiseres med samme rente. En højere rente rammer de kapitaltunge teknologier mest, især KK."
+    },
+    {
+      "label": "Timebaseret krav",
+      "value": "hver time",
+      "text": "Andelen x skal produceres på stedet i hver eneste time, ikke kun i gennemsnit over året. Det er det, der gør lager og overkapacitet dyrt for VE."
+    },
+    {
+      "label": "SMR-investering",
+      "value": "8 mio. €/MW",
+      "text": "Den største enkeltpost i KK-regnestykket. Erfaringer med de første SMR-anlæg er stadig begrænsede."
+    },
+    {
+      "label": "Grøn gas",
+      "value": "100 kr./GJ",
+      "text": "Med 45 % virkningsgrad giver det omkring 115 €/MWh el, så gassen kun bruges, når intet andet kan."
+    },
+    {
+      "label": "Vedligehold af reaktor",
+      "value": "876 timer",
+      "text": "Lægges i årets billigste sammenhængende periode. I den periode købes alt fra nettet, og kravet om egenproduktion gælder ikke."
+    },
+    {
+      "label": "Datacenter",
+      "value": "1.000 MW",
+      "text": "Konstant forbrug alle 8.760 timer. Køb og salg på nettet er begrænset til (1 − x) × 1.000 MW i hver time."
+    }
+  ],
+  "groups": [
+    {
+      "key": "kk",
+      "title": "Kernekraft (SMR)",
+      "color": "#4472C4",
+      "rows": [
+        {
+          "label": "Investering",
+          "value": 8.0,
+          "dec": 1,
+          "unit": "mio. €/MW",
+          "source": "ET"
+        },
+        {
+          "label": "Kapitalomkostning pr. år",
+          "value": 353615.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "kapital × CRF"
+        },
+        {
+          "label": "Variabel omkostning i alt",
+          "value": 31.08,
+          "dec": 2,
+          "unit": "€/MWh",
+          "source": "ET"
+        },
+        {
+          "label": "  heraf brændsel",
+          "value": 9.32,
+          "dec": 2,
+          "unit": "€/MWh",
+          "source": "ET"
+        },
+        {
+          "label": "  heraf drift og vedligehold",
+          "value": 20.42,
+          "dec": 2,
+          "unit": "€/MWh",
+          "source": "ET"
+        },
+        {
+          "label": "  heraf tillæg (1 øre/kWh)",
+          "value": 1.34,
+          "dec": 2,
+          "unit": "€/MWh",
+          "source": "ET"
+        },
+        {
+          "label": "Levetid",
+          "value": 60.0,
+          "dec": 0,
+          "unit": "år",
+          "source": "FOA"
+        },
+        {
+          "label": "Planlagt vedligehold",
+          "value": 10.0,
+          "dec": 0,
+          "unit": "% af året",
+          "source": "ET"
+        }
+      ]
+    },
+    {
+      "key": "pv",
+      "title": "Solceller",
+      "color": "#F2C94C",
+      "rows": [
+        {
+          "label": "Investering",
+          "value": 450.0,
+          "dec": 0,
+          "unit": "t€/MW",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Kapitalomkostning pr. år",
+          "value": 22736.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "kapital × CRF"
+        },
+        {
+          "label": "Fast drift inkl. jordleje",
+          "value": 10880.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Arealbehov",
+          "value": 1.0,
+          "dec": 1,
+          "unit": "ha/MW",
+          "source": "ET"
+        },
+        {
+          "label": "Levetid",
+          "value": 40.0,
+          "dec": 0,
+          "unit": "år",
+          "source": "DEA 2030"
+        }
+      ]
+    },
+    {
+      "key": "wind",
+      "title": "Landvind",
+      "color": "#5B9BD5",
+      "rows": [
+        {
+          "label": "Investering",
+          "value": 1150.0,
+          "dec": 0,
+          "unit": "t€/MW",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Kapitalomkostning pr. år",
+          "value": 66505.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "kapital × CRF"
+        },
+        {
+          "label": "Fast drift",
+          "value": 16663.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Variabel drift",
+          "value": 1.98,
+          "dec": 2,
+          "unit": "€/MWh",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Levetid",
+          "value": 30.0,
+          "dec": 0,
+          "unit": "år",
+          "source": "DEA 2030"
+        }
+      ]
+    },
+    {
+      "key": "batt",
+      "title": "Batteri",
+      "color": "#C0504D",
+      "rows": [
+        {
+          "label": "Investering, effekt",
+          "value": 80.0,
+          "dec": 0,
+          "unit": "t€/MW",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Investering, lager",
+          "value": 200.0,
+          "dec": 0,
+          "unit": "t€/MWh",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Fast drift",
+          "value": 8100.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Virkningsgrad, opladning",
+          "value": 98.0,
+          "dec": 0,
+          "unit": "%",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Virkningsgrad, afladning",
+          "value": 97.0,
+          "dec": 0,
+          "unit": "%",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Lagervarighed",
+          "value": 4.0,
+          "dec": 0,
+          "unit": "timer",
+          "source": "modelvalg"
+        },
+        {
+          "label": "Levetid",
+          "value": 20.0,
+          "dec": 0,
+          "unit": "år",
+          "source": "DEA 2030"
+        }
+      ]
+    },
+    {
+      "key": "gas",
+      "title": "Gasturbine (CCGT)",
+      "color": "#70AD47",
+      "rows": [
+        {
+          "label": "Investering",
+          "value": 883.0,
+          "dec": 0,
+          "unit": "t€/MW",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Kapitalomkostning pr. år",
+          "value": 56497.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "kapital × CRF"
+        },
+        {
+          "label": "Fast drift",
+          "value": 29562.0,
+          "dec": 0,
+          "unit": "€/MW/år",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Variabel omkostning i alt",
+          "value": 115.1,
+          "dec": 1,
+          "unit": "€/MWh",
+          "source": "beregnet"
+        },
+        {
+          "label": "  heraf grøn gas",
+          "value": 107.2,
+          "dec": 1,
+          "unit": "€/MWh",
+          "source": "ET"
+        },
+        {
+          "label": "Gaspris",
+          "value": 100.0,
+          "dec": 0,
+          "unit": "kr./GJ",
+          "source": "ET"
+        },
+        {
+          "label": "Effektiv virkningsgrad",
+          "value": 45.0,
+          "dec": 0,
+          "unit": "%",
+          "source": "ET (DEA: 58 %)"
+        },
+        {
+          "label": "Minimumslast",
+          "value": 40.0,
+          "dec": 0,
+          "unit": "% af kapacitet",
+          "source": "DEA 2030"
+        },
+        {
+          "label": "Levetid",
+          "value": 25.0,
+          "dec": 0,
+          "unit": "år",
+          "source": "DEA 2030"
+        }
+      ]
+    },
+    {
+      "key": "grid",
+      "title": "Elnet og marked",
+      "color": "#8C7B72",
+      "rows": [
+        {
+          "label": "Forbrugstarif",
+          "value": 11.66,
+          "dec": 2,
+          "unit": "€/MWh",
+          "source": "8,7 øre/kWh"
+        },
+        {
+          "label": "Produktionstarif",
+          "value": 1.54,
+          "dec": 2,
+          "unit": "€/MWh",
+          "source": "1,15 øre/kWh"
+        },
+        {
+          "label": "Tilslutningsbidrag, fast",
+          "value": 18.2,
+          "dec": 1,
+          "unit": "mio. kr.",
+          "source": "Energinet"
+        },
+        {
+          "label": "Tilslutningsbidrag, variabelt",
+          "value": 0.663,
+          "dec": 3,
+          "unit": "mio. kr./MW",
+          "source": "Energinet"
+        },
+        {
+          "label": "Valutakurs",
+          "value": 7.46,
+          "dec": 2,
+          "unit": "kr./€",
+          "source": ""
+        }
+      ]
+    }
+  ]
+}
